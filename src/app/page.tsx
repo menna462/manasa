@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { studentApi, curriculumApi } from "@/lib/api";
+import { getDeviceFingerprint, getDeviceType } from "@/lib/device";
 import { GradeLevel } from "@/types/curriculum";
 
 export default function StudentHomePage() {
@@ -66,10 +67,13 @@ export default function StudentHomePage() {
     setIsLoading(true);
 
     try {
+      const fingerprint = getDeviceFingerprint();
+      const deviceType = getDeviceType();
       const res = await studentApi.verifyCode({
         code: trimmedCode,
         student_name: "طالب المنصة",
-        device: "desktop",
+        device: deviceType,
+        device_fingerprint: fingerprint,
       });
 
       router.push(`/lecture/${encodeURIComponent(res.code)}`);

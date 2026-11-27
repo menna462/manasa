@@ -446,6 +446,7 @@ export const studentApi = {
     student_name?: string;
     student_phone?: string;
     device?: "mobile" | "desktop" | "tablet";
+    device_fingerprint?: string;
   }) => {
     return apiFetch<{
       success: boolean;
@@ -460,8 +461,11 @@ export const studentApi = {
     });
   },
 
-  getLecture: async (code: string, lessonId?: string | number) => {
-    const qs = lessonId ? `?lesson_id=${lessonId}` : "";
+  getLecture: async (code: string, lessonId?: string | number, deviceFingerprint?: string) => {
+    const params = new URLSearchParams();
+    if (lessonId) params.set("lesson_id", String(lessonId));
+    if (deviceFingerprint) params.set("device_fingerprint", deviceFingerprint);
+    const qs = params.toString() ? `?${params.toString()}` : "";
     return apiFetch<{
       success: boolean;
       code: string;

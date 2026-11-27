@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { studentApi } from "@/lib/api";
+import { getDeviceFingerprint, getDeviceType } from "@/lib/device";
 
 interface LessonPayload {
   id: string;
@@ -130,7 +131,8 @@ export default function LectureViewerPage() {
     setErrorMessage(null);
 
     try {
-      const res = await studentApi.getLecture(studentCode, targetLessonId);
+      const fingerprint = getDeviceFingerprint();
+      const res = await studentApi.getLecture(studentCode, targetLessonId, fingerprint);
 
       if (res.lesson) {
         setLesson(res.lesson);
