@@ -199,7 +199,7 @@ export default function AdminDashboardPage() {
       setIsLoadingData(true);
       try {
         const [codesRes, statsRes] = await Promise.allSettled([
-          codesApi.getCodes({ per_page: 100 }),
+          codesApi.getCodes({ per_page: 10000 }),
           codesApi.getStats(),
         ]);
 
@@ -320,23 +320,28 @@ export default function AdminDashboardPage() {
     const itemToDelete = codes.find((c) => c.id === id);
     if (!itemToDelete) return;
 
+    const previousCodes = codes;
     setCodes((prev) => prev.filter((c) => c.id !== id));
     setSelectedIds((prev) => prev.filter((i) => i !== id));
 
-    setStats((prev) => ({
-      ...prev,
-      totalCodes: Math.max(0, prev.totalCodes - 1),
-      expired: itemToDelete.status === "expired" ? Math.max(0, prev.expired - 1) : prev.expired,
-      activeAvailable: itemToDelete.status === "new" ? Math.max(0, prev.activeAvailable - 1) : prev.activeAvailable,
-      usedActive: itemToDelete.status === "used" ? Math.max(0, prev.usedActive - 1) : prev.usedActive,
-    }));
-
-    showToast(`تم حذف الكود (${itemToDelete.code}) بنجاح`, "info");
-
     try {
       await codesApi.deleteCode(id);
-    } catch {
-      // Ignored
+      const freshStats = await codesApi.getStats().catch(() => null);
+      if (freshStats) {
+        setStats(freshStats);
+      } else {
+        setStats((prev) => ({
+          ...prev,
+          totalCodes: Math.max(0, prev.totalCodes - 1),
+          expired: itemToDelete.status === "expired" ? Math.max(0, prev.expired - 1) : prev.expired,
+          activeAvailable: itemToDelete.status === "new" ? Math.max(0, prev.activeAvailable - 1) : prev.activeAvailable,
+          usedActive: itemToDelete.status === "used" ? Math.max(0, prev.usedActive - 1) : prev.usedActive,
+        }));
+      }
+      showToast(`تم حذف الكود (${itemToDelete.code}) من قاعدة البيانات بنجاح`, "success");
+    } catch (err: any) {
+      setCodes(previousCodes);
+      showToast(err?.message || "فشل حذف الكود من قاعدة البيانات", "error");
     }
   }, [codes, showToast]);
 
@@ -349,23 +354,23 @@ export default function AdminDashboardPage() {
 
     const count = selectedIds.length;
     const idsToDelete = [...selectedIds];
+    const previousCodes = codes;
     setCodes((prev) => prev.filter((c) => !idsToDelete.includes(c.id)));
     setSelectedIds([]);
 
-    setStats((prev) => ({
-      ...prev,
-      totalCodes: Math.max(0, prev.totalCodes - count),
-      activeAvailable: Math.max(0, prev.activeAvailable - count),
-    }));
-
-    showToast(`تم حذف ${count} كود محدد بنجاح`, "error");
-
     try {
       await codesApi.bulkDelete(idsToDelete);
-    } catch {
-      // Ignored
+      const freshStats = await codesApi.getStats().catch(() => null);
+      if (freshStats) {
+        setStats(freshStats);
+      }
+      showToast(`تم حذف ${count} كود محدد من قاعدة البيانات بنجاح`, "success");
+    } catch (err: any) {
+      setCodes(previousCodes);
+      setSelectedIds(idsToDelete);
+      showToast(err?.message || "فشل حذف الأكواد المحددة من قاعدة البيانات", "error");
     }
-  }, [selectedIds, showToast]);
+  }, [codes, selectedIds, showToast]);
 
   const handleToggleStatus = useCallback(async (id: string) => {
     const targetItem = codes.find((c) => c.id === id);
