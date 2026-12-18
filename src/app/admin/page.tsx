@@ -372,6 +372,37 @@ export default function AdminDashboardPage() {
     }
   }, [codes, selectedIds, showToast]);
 
+  const handleResetDevice = useCallback(async (id: string) => {
+    const item = codes.find((c) => c.id === id);
+    if (!item) return;
+
+    try {
+      const res = await codesApi.resetDevice(id);
+      if (res?.data) {
+        setCodes((prev) => prev.map((c) => (c.id === id ? res.data : c)));
+        setDetailItem((prev) => (prev && prev.id === id ? res.data : prev));
+      }
+      showToast(res?.message || "تم فك ربط الجهاز بنجاح", "success");
+    } catch (err: any) {
+      showToast(err?.message || "حدث خطأ أثناء فك ربط الجهاز", "error");
+    }
+  }, [codes, showToast]);
+
+  const handleBulkResetDevice = useCallback(async () => {
+    if (selectedIds.length === 0) return;
+    const ok = window.confirm(
+      `هل أنت متأكد من فك ربط الجهاز عن ${selectedIds.length} كود محدد؟`
+    );
+    if (!ok) return;
+
+    try {
+      const res = await codesApi.bulkResetDevice(selectedIds);
+      showToast(res?.message || "تم فك ربط الجهاز عن الأكواد المحددة بنجاح", "success");
+    } catch (err: any) {
+      showToast(err?.message || "فشل فك ربط الجهاز عن الأكواد المحددة", "error");
+    }
+  }, [selectedIds, showToast]);
+
   const handleToggleStatus = useCallback(async (id: string) => {
     const targetItem = codes.find((c) => c.id === id);
     if (!targetItem) return;
@@ -527,6 +558,7 @@ export default function AdminDashboardPage() {
             onPrintSelected={handlePrintSelected}
             onExportPdfSelected={handleExportPdfSelected}
             onExportSelected={handleExportSelected}
+            onResetDeviceSelected={handleBulkResetDevice}
             onDeleteSelected={handleDeleteSelected}
             onClearSelection={handleClearSelection}
           />
@@ -541,6 +573,7 @@ export default function AdminDashboardPage() {
             onViewDetails={(item) => setDetailItem(item)}
             onToggleStatus={handleToggleStatus}
             onDeleteCode={handleDeleteCode}
+            onResetDevice={handleResetDevice}
           />
 
           {/* Pagination */}
@@ -590,6 +623,7 @@ export default function AdminDashboardPage() {
           codeItem={detailItem}
           onClose={handleCloseDetailModal}
           onToggleStatus={handleToggleStatus}
+          onResetDevice={handleResetDevice}
         />
       )}
 

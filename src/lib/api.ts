@@ -240,6 +240,27 @@ export const codesApi = {
     });
   },
 
+  resetDevice: async (id: string) => {
+    return apiFetch<{
+      success: boolean;
+      message: string;
+      data: CodeItem;
+    }>(`/admin/codes/${id}/reset-device`, {
+      method: "POST",
+    });
+  },
+
+  bulkResetDevice: async (ids: string[]) => {
+    return apiFetch<{
+      success: boolean;
+      message: string;
+      updatedCount: number;
+    }>("/admin/codes/bulk-reset-device", {
+      method: "POST",
+      body: JSON.stringify({ ids }),
+    });
+  },
+
   exportCodes: async (ids?: string[]) => {
     const res = await apiFetch<{ success: boolean; data: CodeItem[] }>(
       "/admin/codes/export",

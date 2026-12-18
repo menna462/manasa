@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Copy, Check, QrCode, Calendar, Clock, BookOpen, CalendarClock, Shield } from "lucide-react";
+import { X, Copy, Check, QrCode, Calendar, Clock, BookOpen, CalendarClock, Shield, Smartphone } from "lucide-react";
 import { CodeItem } from "@/types/dashboard";
 
 interface CodeDetailsModalProps {
   codeItem: CodeItem | null;
   onClose: () => void;
   onToggleStatus: (id: string) => void;
+  onResetDevice?: (id: string) => void;
 }
 
 function calcRemainingDaysText(
@@ -50,6 +51,7 @@ export const CodeDetailsModal: React.FC<CodeDetailsModalProps> = ({
   codeItem,
   onClose,
   onToggleStatus,
+  onResetDevice,
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -202,6 +204,27 @@ export const CodeDetailsModal: React.FC<CodeDetailsModalProps> = ({
                   تاريخ التفعيل: {codeItem.activatedAt}
                 </p>
               )}
+            </div>
+          )}
+
+          {/* Device Lock Reset Control */}
+          {onResetDevice && (
+            <div className="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/70 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Smartphone className="w-4 h-4 text-amber-700 shrink-0" />
+                <span className="text-xs sm:text-sm font-bold text-amber-950">
+                  فك ربط الجهاز للطالب
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onResetDevice(codeItem.id)}
+                className="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                title="يمسح بصمة الجهاز فقط ليتمكن الطالب من الدخول من جهاز أو متصفح آخر"
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                <span>فك ربط الجهاز</span>
+              </button>
             </div>
           )}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, memo } from "react";
-import { Copy, Check, BookOpen, Clock, CalendarClock, ShieldAlert, Sparkles } from "lucide-react";
+import { Copy, Check, BookOpen, Clock, CalendarClock, ShieldAlert, Sparkles, RotateCcw } from "lucide-react";
 import { CodeItem } from "@/types/dashboard";
 
 interface CodesTableProps {
@@ -13,6 +13,7 @@ interface CodesTableProps {
   onViewDetails: (code: CodeItem) => void;
   onToggleStatus: (id: string) => void;
   onDeleteCode: (id: string) => void;
+  onResetDevice?: (id: string) => void;
 }
 
 /**
@@ -115,6 +116,7 @@ interface CodeTableRowProps {
   onViewDetails: (code: CodeItem) => void;
   onToggleStatus: (id: string) => void;
   onDeleteCode: (id: string) => void;
+  onResetDevice?: (id: string) => void;
 }
 
 const CodeTableRow = memo(function CodeTableRow({
@@ -126,6 +128,7 @@ const CodeTableRow = memo(function CodeTableRow({
   onViewDetails,
   onToggleStatus,
   onDeleteCode,
+  onResetDevice,
 }: CodeTableRowProps) {
   const remaining = calcRemainingDays(
     item.activatedAt,
@@ -283,6 +286,17 @@ const CodeTableRow = memo(function CodeTableRow({
               إيقاف
             </button>
           )}
+          {item.status === "used" && onResetDevice && (
+            <button
+              type="button"
+              onClick={() => onResetDevice(item.id)}
+              title="فك ربط الجهاز وإتاحة الدخول من جهاز جديد"
+              className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold px-2 py-1 rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>فك الجهاز</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onViewDetails(item)}
@@ -305,6 +319,7 @@ export const CodesTable = memo(function CodesTable({
   onViewDetails,
   onToggleStatus,
   onDeleteCode,
+  onResetDevice,
 }: CodesTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -420,6 +435,7 @@ export const CodesTable = memo(function CodesTable({
                   onViewDetails={onViewDetails}
                   onToggleStatus={onToggleStatus}
                   onDeleteCode={onDeleteCode}
+                  onResetDevice={onResetDevice}
                 />
               ))
             )}

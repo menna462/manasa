@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Check, Printer, FileText, Download, Trash2, X } from "lucide-react";
+import { Check, Printer, FileText, Download, Trash2, X, RotateCcw } from "lucide-react";
 
 interface BulkActionBarProps {
   selectedCount: number;
@@ -11,6 +11,7 @@ interface BulkActionBarProps {
   onPrintSelected: () => void;
   onExportPdfSelected?: () => void;
   onExportSelected: () => void;
+  onResetDeviceSelected?: () => void;
   onDeleteSelected: () => void;
   onClearSelection: () => void;
 }
@@ -23,6 +24,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
   onPrintSelected,
   onExportPdfSelected,
   onExportSelected,
+  onResetDeviceSelected,
   onDeleteSelected,
   onClearSelection,
 }) => {
@@ -83,6 +85,18 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
           <Download className="w-4 h-4 text-emerald-400" />
           <span>تصدير Excel</span>
         </button>
+
+        {/* فك ربط الجهاز للمختار */}
+        {onResetDeviceSelected && (
+          <button
+            onClick={() => onResetDeviceSelected()}
+            className="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-xs"
+            title="فك ربط الجهاز عن جميع الأكواد المحددة"
+          >
+            <RotateCcw className="w-4 h-4 text-white" />
+            <span>فك ربط الجهاز ({selectedCount})</span>
+          </button>
+        )}
 
         {/* حذف الأكواد المحددة */}
         <button
